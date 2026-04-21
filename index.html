@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>OPERATION: NIKHIL — TF141</title>
+<link rel="stylesheet" href="css/style.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- GLOBAL OVERLAYS -->
+<div id="scanlines"></div>
+<div id="vignette"></div>
+<div id="noise"></div>
+<canvas id="particle-canvas"></canvas>
+
+<!-- CLICK TO START -->
+<div id="start-screen">
+  <div class="start-inner">
+    <div class="start-logo">⬛ TASK FORCE 141</div>
+    <div class="start-classified">// CLASSIFIED OPERATION //</div>
+    <div class="start-title">OPERATION:<br/><span>NIKHIL</span></div>
+    <div class="start-sub">MODERN WARFARE — STORY MODE</div>
+    <button id="start-btn" onclick="startGame()">
+      <span class="btn-bracket">[</span> PRESS TO BEGIN <span class="btn-bracket">]</span>
+    </button>
+    <div class="start-hint">HEADPHONES RECOMMENDED FOR FULL EXPERIENCE</div>
+  </div>
+  <div class="start-bg-layers">
+    <div class="sbg1"></div>
+    <div class="sbg2"></div>
+    <div class="sbg3"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCENE 1 — BRIEFING ROOM
+══════════════════════════════════════════ -->
+<div id="scene-briefing" class="scene" style="display:none">
+  <div class="briefing-room">
+    <!-- Room walls / ceiling with 3D perspective -->
+    <div class="br-ceiling"></div>
+    <div class="br-wall-back"></div>
+    <div class="br-wall-left"></div>
+    <div class="br-wall-right"></div>
+    <div class="br-floor"></div>
+
+    <!-- Atmospheric lights -->
+    <div class="br-light-beam l1"></div>
+    <div class="br-light-beam l2"></div>
+    <div class="br-overhead-lamp lamp1"><div class="lamp-glow"></div></div>
+    <div class="br-overhead-lamp lamp2"><div class="lamp-glow"></div></div>
+
+    <!-- Smoke / dust particles -->
+    <div class="smoke-layer"></div>
+
+    <!-- Big screen on back wall -->
+    <div class="briefing-screen">
+      <div class="screen-scanlines"></div>
+      <div class="screen-static" id="screen-static"></div>
+      <div class="screen-content" id="screen-content">
+        <div class="screen-header">// TF141 SECURE INTEL FEED //</div>
+        <div class="screen-body" id="screen-body">
+          <div class="target-label">TARGET IDENTIFIED</div>
+          <div class="target-name">MANISI NIKHIL</div>
+          <div class="target-sub">CODENAME: THE ARCHITECT</div>
+          <div class="target-details">
+            <div class="td-row"><span>LOCATION</span><span>SRM IST DELHI NCR — GHAZIABAD</span></div>
+            <div class="td-row"><span>STATUS</span><span class="td-active">◉ ACTIVE OPERATIVE</span></div>
+            <div class="td-row"><span>THREAT</span><span class="td-threat">■■■■■ EXTREME</span></div>
+            <div class="td-row"><span>SPECIALITY</span><span>FULL STACK · AI · SYSTEM ARCHITECT</span></div>
+            <div class="td-row"><span>CGPA</span><span class="td-active">9.77 / 10.0</span></div>
+            <div class="td-row"><span>CLEARANCE</span><span>NDA QUALIFIED x2</span></div>
+          </div>
+          <div class="target-photo-wrap">
+            <img src="assets/photo1.png" class="target-photo" alt="Target"/>
+            <div class="photo-scan"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Operators at table (silhouettes) -->
+    <div class="operators-table">
+      <div class="table-surface"></div>
+      <div class="op op1"><div class="op-body"></div><div class="op-head"></div></div>
+      <div class="op op2"><div class="op-body"></div><div class="op-head ghost-head"></div></div><!-- GHOST -->
+      <div class="op op3"><div class="op-body"></div><div class="op-head price-head"></div></div>
+      <div class="op op4"><div class="op-body"></div><div class="op-head"></div></div>
+      <div class="op op5"><div class="op-body"></div><div class="op-head"></div></div>
+    </div>
+
+    <!-- Ghost closeup -->
+    <div class="ghost-closeup" id="ghost-closeup">
+      <div class="gc-mask">
+        <div class="gc-skull">
+          <div class="skull-forehead"></div>
+          <div class="skull-eye-l"></div>
+          <div class="skull-eye-r"></div>
+          <div class="skull-nose"></div>
+          <div class="skull-teeth">
+            <div class="tooth"></div><div class="tooth"></div><div class="tooth"></div>
+            <div class="tooth"></div><div class="tooth"></div><div class="tooth"></div>
+          </div>
+        </div>
+        <div class="gc-balaclava"></div>
+      </div>
+      <div class="gc-body">
+        <div class="gc-vest"></div>
+        <div class="gc-patch">🇬🇧</div>
+        <div class="gc-shoulder-l"></div>
+        <div class="gc-shoulder-r"></div>
+      </div>
+      <div class="gc-bg-light"></div>
+    </div>
+
+    <!-- Dialog box (MW2 style) -->
+    <div class="dialog-container" id="dialog-container" style="display:none">
+      <div class="dialog-speaker" id="dialog-speaker"></div>
+      <div class="dialog-line" id="dialog-line"></div>
+    </div>
+
+    <!-- HUD overlays -->
+    <div class="hud-tl">TF141 // SECURE CHANNEL — ENCRYPTED</div>
+    <div class="hud-tr" id="hud-clock">--:--:--</div>
+    <div class="hud-bl">CLASSIFICATION: TOP SECRET // EYES ONLY</div>
+    <div class="hud-br">FEED: LIVE</div>
+    <div class="location-stamp">UNDISCLOSED LOCATION — TF141 BASE</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCENE 2 — HELICOPTER INSERTION
+══════════════════════════════════════════ -->
+<div id="scene-heli" class="scene" style="display:none">
+  <div class="heli-world">
+    <!-- Night sky -->
+    <div class="hw-sky">
+      <div class="hw-stars"></div>
+      <div class="hw-clouds"></div>
+      <div class="hw-moon"></div>
+    </div>
+
+    <!-- Terrain below — parallax layers -->
+    <div class="hw-terrain">
+      <div class="terrain-far"></div>
+      <div class="terrain-mid"></div>
+      <div class="terrain-near"></div>
+      <div class="terrain-lights"></div>
+    </div>
+
+    <!-- Interior helicopter frame (cockpit view) -->
+    <div class="heli-interior">
+      <div class="hi-frame-left"></div>
+      <div class="hi-frame-right"></div>
+      <div class="hi-window"></div>
+      <div class="hi-seat-l"></div>
+      <div class="hi-seat-r"></div>
+      <!-- Operators inside heli (silhouettes) -->
+      <div class="heli-ops">
+        <div class="heli-op ho1"></div>
+        <div class="heli-op ho2 ghost-op"></div>
+        <div class="heli-op ho3"></div>
+      </div>
+      <div class="hi-vibrate-overlay"></div>
+    </div>
+
+    <!-- NV scope overlay toggle -->
+    <div class="nv-overlay" id="nv-overlay" style="display:none">
+      <div class="nv-lens">
+        <div class="nv-inner">
+          <div class="nv-grain"></div>
+          <div class="nv-cross-h"></div>
+          <div class="nv-cross-v"></div>
+          <div class="nv-terrain-nv"></div>
+          <div class="nv-city-lights-nv"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div class="heli-hud">
+      <div class="hh-alt">ALT: <span id="heli-alt">3200</span>M</div>
+      <div class="hh-spd">SPD: 310 KM/H</div>
+      <div class="hh-lz">LZ: SRM IST GHAZIABAD — FOOTBALL GROUND</div>
+      <div class="hh-eta">ETA: <span id="heli-eta">04:12</span></div>
+      <div class="hh-compass">
+        <div class="compass-ring"><span class="compass-n">N</span></div>
+      </div>
+    </div>
+
+    <div class="location-stamp">AIRSPACE — GHAZIABAD SECTOR — 0237 HRS</div>
+    <div class="dialog-container" id="dialog-heli" style="display:none">
+      <div class="dialog-speaker" id="heli-speaker"></div>
+      <div class="dialog-line" id="heli-line"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCENE 3 — LANDING ZONE (Football Ground)
+══════════════════════════════════════════ -->
+<div id="scene-lz" class="scene" style="display:none">
+  <div class="lz-world">
+    <div class="lz-ground"></div>
+    <div class="lz-field-lines"></div>
+    <!-- Grass texture -->
+    <div class="lz-grass"></div>
+    <!-- Buildings silhouette in bg -->
+    <div class="lz-buildings">
+      <div class="bld b1"></div>
+      <div class="bld b2"></div>
+      <div class="bld b3"></div>
+      <div class="bld b4"></div>
+      <div class="bld-srm">SRM IST</div>
+    </div>
+    <!-- Trees -->
+    <div class="lz-trees">
+      <div class="tree t1"></div><div class="tree t2"></div><div class="tree t3"></div>
+    </div>
+    <!-- Helicopter descending -->
+    <div class="lz-heli" id="lz-heli">
+      <div class="lzh-body"></div>
+      <div class="lzh-blade"></div>
+      <div class="lzh-rotor" id="lzh-rotor"></div>
+      <div class="lzh-light"></div>
+      <div class="lzh-downwash"></div>
+    </div>
+    <!-- Operators fast roping down -->
+    <div class="fast-rope" id="fast-rope" style="display:none">
+      <div class="rope r1"></div>
+      <div class="op-rappel or1"></div>
+      <div class="op-rappel or2 ghost-rappel"></div>
+      <div class="op-rappel or3"></div>
+    </div>
+    <!-- Night vision green tint -->
+    <div class="lz-nv-tint"></div>
+    <!-- Dust from rotor -->
+    <div class="lz-dust" id="lz-dust"></div>
+
+    <div class="location-stamp">LZ: SRM IST DELHI NCR — FOOTBALL GROUND — 0241 HRS</div>
+    <div class="hud-tl">GHOST // ELEMENT ALPHA</div>
+    <div class="hud-tr">NIGHT VISION — ACTIVE</div>
+    <div class="dialog-container" id="dialog-lz" style="display:none">
+      <div class="dialog-speaker" id="lz-speaker"></div>
+      <div class="dialog-line" id="lz-line"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCENE 4 — HOSTEL BREACH / STAIRCASE
+══════════════════════════════════════════ -->
+<div id="scene-hostel" class="scene" style="display:none">
+  <div class="hostel-world">
+    <!-- First person view moving through corridor -->
+    <div class="hw-corridor" id="hw-corridor">
+      <div class="corr-floor"></div>
+      <div class="corr-ceiling"></div>
+      <div class="corr-wall-l"></div>
+      <div class="corr-wall-r"></div>
+      <!-- Doors on sides -->
+      <div class="corr-door d1"><span>201</span></div>
+      <div class="corr-door d2"><span>202</span></div>
+      <div class="corr-door d3"><span>203</span></div>
+      <!-- End door -->
+      <div class="corr-end-wall">
+        <div class="staircase-door" id="staircase-door">
+          <div class="sd-frame"></div>
+          <div class="sd-panel"></div>
+          <div class="sd-handle"></div>
+          <span class="sd-label">STAIRWELL ↑</span>
+        </div>
+      </div>
+      <!-- Tube lights flickering -->
+      <div class="tube-light tl1"></div>
+      <div class="tube-light tl2"></div>
+      <!-- Tactical flashlight beam -->
+      <div class="flashlight-beam"></div>
+    </div>
+
+    <!-- Staircase scene -->
+    <div class="staircase-scene" id="staircase-scene" style="display:none">
+      <div class="stairs-bg"></div>
+      <div class="stair-step s1"></div>
+      <div class="stair-step s2"></div>
+      <div class="stair-step s3"></div>
+      <div class="stair-step s4"></div>
+      <div class="stair-step s5"></div>
+      <div class="stair-step s6"></div>
+      <div class="stair-railing r1"></div>
+      <div class="stair-railing r2"></div>
+      <div class="floor-marker">FLOOR 3</div>
+      <div class="op-stair ghost-stair"></div>
+      <div class="op-stair op-stair2"></div>
+      <div class="stair-light"></div>
+    </div>
+
+    <!-- Weapon in hand (first person) -->
+    <div class="weapon-hand" id="weapon-hand">
+      <div class="wh-barrel"></div>
+      <div class="wh-body"></div>
+      <div class="wh-mag"></div>
+      <div class="wh-scope"></div>
+      <div class="wh-hand-l"></div>
+      <div class="wh-hand-r"></div>
+    </div>
+
+    <!-- NV tint -->
+    <div class="hostel-nv-tint"></div>
+
+    <div class="hud-tl">GHOST // BREACHING — 3RD FLOOR</div>
+    <div class="hud-tr">0243 HRS</div>
+    <div class="location-stamp">SRM IST HOSTEL — BLOCK C — STAIRWELL</div>
+    <div class="dialog-container" id="dialog-hostel" style="display:none">
+      <div class="dialog-speaker" id="hostel-speaker"></div>
+      <div class="dialog-line" id="hostel-line"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCENE 5 — ROOM 301 BREACH + YOU CAPTURED
+══════════════════════════════════════════ -->
+<div id="scene-room" class="scene" style="display:none">
+  <div class="room-world">
+    <!-- The room: dimly lit, monitors glowing -->
+    <div class="room-bg"></div>
+    <div class="room-walls">
+      <div class="rw-back"></div>
+      <div class="rw-left"></div>
+      <div class="rw-right"></div>
+      <div class="rw-floor"></div>
+    </div>
+
+    <!-- Desk with monitors / hacker setup -->
+    <div class="hacker-desk">
+      <div class="desk-surface"></div>
+      <div class="monitor m1">
+        <div class="monitor-screen ms1">
+          <div class="code-rain" id="code-rain1"></div>
+        </div>
+      </div>
+      <div class="monitor m2">
+        <div class="monitor-screen ms2">
+          <div class="code-rain" id="code-rain2"></div>
+        </div>
+      </div>
+      <div class="monitor m3">
+        <div class="monitor-screen ms3">
+          <div class="terminal-out" id="terminal-out"></div>
+        </div>
+      </div>
+      <!-- Nikhil sitting at desk -->
+      <div class="nikhil-silhouette" id="nikhil-silhouette">
+        <div class="nikh-body"></div>
+        <div class="nikh-head"></div>
+        <div class="nikh-arm-l"></div>
+        <div class="nikh-arm-r"></div>
+        <div class="nikh-glow"></div>
+        <!-- Actual photo overlay -->
+        <img src="assets/photo1.png" class="nikh-photo" alt="Nikhil" id="nikh-photo"/>
+      </div>
+    </div>
+
+    <!-- Room items: books, energy drink, lamp -->
+    <div class="room-lamp"><div class="lamp-light"></div></div>
+    <div class="room-books"></div>
+    <div class="room-poster"></div>
+
+    <!-- BREACH FLASH -->
+    <div class="breach-flash" id="breach-flash" style="display:none"></div>
+
+    <!-- Operators entering -->
+    <div class="breach-ops" id="breach-ops" style="display:none">
+      <div class="breach-op bo1"></div>
+      <div class="breach-op bo2 ghost-breach"></div>
+      <div class="breach-op bo3"></div>
+      <div class="breach-laser l1"></div>
+      <div class="breach-laser l2"></div>
+      <div class="breach-laser l3"></div>
+    </div>
+
+    <!-- Capture moment — Ghost hand grabbing -->
+    <div class="capture-overlay" id="capture-overlay" style="display:none">
+      <div class="co-hand"></div>
+      <div class="co-flash"></div>
+    </div>
+
+    <div class="hud-tl">GHOST // TARGET ROOM — 301</div>
+    <div class="hud-tr">BREACH IN PROGRESS</div>
+    <div class="location-stamp">SRM IST HOSTEL — ROOM 301 — 3RD FLOOR</div>
+    <div class="dialog-container" id="dialog-room" style="display:none">
+      <div class="dialog-speaker" id="room-speaker"></div>
+      <div class="dialog-line" id="room-line"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCENE 6 — EXTRACTION / HELI RIDE
+══════════════════════════════════════════ -->
+<div id="scene-extract" class="scene" style="display:none">
+  <div class="extract-world">
+    <div class="ext-sky"></div>
+    <div class="ext-city-bg"></div>
+
+    <!-- Inside helicopter looking at Ghost -->
+    <div class="ext-heli-int">
+      <div class="ehi-frame"></div>
+      <div class="ehi-window-l"></div>
+      <div class="ehi-window-r"></div>
+
+      <!-- Ghost sitting across, staring -->
+      <div class="ext-ghost">
+        <div class="extg-skull">
+          <div class="eg-skull-face"></div>
+          <div class="eg-eyes"></div>
+          <div class="eg-balaclava"></div>
+        </div>
+        <div class="extg-body">
+          <div class="extg-vest"></div>
+          <div class="extg-arms"></div>
+        </div>
+        <div class="extg-glow"></div>
+      </div>
+
+      <!-- You (Nikhil) cuffed — photo -->
+      <div class="ext-nikhil">
+        <img src="assets/photo1.png" class="ext-nikhil-photo" alt="Nikhil"/>
+        <div class="ext-cuffs"></div>
+        <div class="ext-photo-hud">TARGET — SECURED</div>
+      </div>
+    </div>
+
+    <div class="location-stamp">EXTRACTION — EN ROUTE TO TF141 BASE</div>
+    <div class="hud-tl">GHOST // CHARLIE ACTUAL</div>
+    <div class="hud-tr">MISSION: PHASE 2</div>
+    <div class="dialog-container" id="dialog-extract" style="display:none">
+      <div class="dialog-speaker" id="extract-speaker"></div>
+      <div class="dialog-line" id="extract-line"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCENE 7 — TF141 BASE INTERROGATION
+══════════════════════════════════════════ -->
+<div id="scene-base" class="scene" style="display:none">
+  <div class="base-world">
+    <!-- Interrogation room -->
+    <div class="interrog-room">
+      <div class="ir-wall"></div>
+      <div class="ir-floor"></div>
+      <div class="ir-table"></div>
+      <div class="ir-light"><div class="ir-cone"></div></div>
+      <div class="ir-mirror"></div>
+
+      <!-- Nikhil at table -->
+      <div class="ir-nikhil">
+        <img src="assets/photo1.png" class="ir-nikhil-photo" alt="Nikhil"/>
+        <div class="ir-nikh-label">OPERATIVE: NIKHIL // SECURED</div>
+      </div>
+
+      <!-- Ghost standing -->
+      <div class="ir-ghost">
+        <div class="irg-skull-wrap">
+          <div class="irg-skull-face"></div>
+          <div class="irg-eyes"></div>
+        </div>
+        <div class="irg-body"></div>
+        <div class="irg-shadow"></div>
+      </div>
+
+      <!-- Files on table -->
+      <div class="ir-files">
+        <div class="ir-file f1">RESUME</div>
+        <div class="ir-file f2">PROJECTS</div>
+        <div class="ir-file f3">INTEL</div>
+      </div>
+
+      <!-- Stats appearing on wall screen -->
+      <div class="ir-screen">
+        <div class="irs-row"><span>NAME</span><span>MANISI NIKHIL</span></div>
+        <div class="irs-row"><span>CGPA</span><span class="irs-hot">9.77/10</span></div>
+        <div class="irs-row"><span>STACK</span><span>REACT · NODE · PYTHON · AI</span></div>
+        <div class="irs-row"><span>NDA</span><span class="irs-hot">QUALIFIED ×2</span></div>
+        <div class="irs-row"><span>HACKATHON</span><span class="irs-hot">TOP 10 / 4600+</span></div>
+        <div class="irs-row"><span>STATUS</span><span class="irs-blink">ASSET — RECRUITED</span></div>
+      </div>
+    </div>
+
+    <div class="location-stamp">TF141 FORWARD BASE — UNDISCLOSED</div>
+    <div class="dialog-container" id="dialog-base" style="display:none">
+      <div class="dialog-speaker" id="base-speaker"></div>
+      <div class="dialog-line" id="base-line"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCENE 8 — MISSION END + PORTFOLIO UNLOCK
+══════════════════════════════════════════ -->
+<div id="scene-end" class="scene" style="display:none">
+  <div class="end-world">
+    <div class="end-bg"></div>
+    <div class="end-glow-pulse"></div>
+
+    <div class="end-content">
+      <div class="end-badge">
+        <div class="eb-ring"></div>
+        <div class="eb-star">★</div>
+        <div class="eb-ring2"></div>
+      </div>
+      <div class="end-mission-title">MISSION COMPLETE</div>
+      <div class="end-op-name">OPERATION: NIKHIL</div>
+      <div class="end-quote">"He's not just a developer. He's the weapon we needed."</div>
+      <div class="end-attr">— SGT. GHOST // TASK FORCE 141</div>
+
+      <div class="end-stats">
+        <div class="es-item"><div class="es-val">9.77</div><div class="es-lbl">CGPA SCORE</div></div>
+        <div class="es-item"><div class="es-val">4600+</div><div class="es-lbl">RIVALS BEATEN</div></div>
+        <div class="es-item"><div class="es-val">NDA×2</div><div class="es-lbl">CLEARED</div></div>
+        <div class="es-item"><div class="es-val">TOP 10</div><div class="es-lbl">HACKATHON</div></div>
+      </div>
+
+      <button class="unlock-btn" onclick="openPortfolio()">
+        <div class="ub-border-anim"></div>
+        <span class="ub-icon">▶</span>
+        <span class="ub-text">ACCESS OPERATIVE PROFILE</span>
+        <span class="ub-sub">ENTER PORTFOLIO</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MAIN PORTFOLIO (unlocked after story)
+══════════════════════════════════════════ -->
+<div id="portfolio" style="display:none">
+  <nav class="pf-nav">
+    <div class="pn-logo">NIKHIL // TF141</div>
+    <div class="pn-links">
+      <a href="#pf-about">ABOUT</a>
+      <a href="#pf-ops">OPS</a>
+      <a href="#pf-missions">MISSIONS</a>
+      <a href="#pf-loadout">LOADOUT</a>
+      <a href="#pf-medals">MEDALS</a>
+      <a href="#pf-comms">COMMS</a>
+    </div>
+    <div class="pn-status"><span class="blink-dot"></span> ONLINE</div>
+  </nav>
+
+  <section class="pf-section pf-hero" id="pf-hero">
+    <div class="pfh-bg"></div>
+    <div class="pfh-grid"></div>
+    <div class="pfh-content">
+      <div class="pfh-eyebrow">// OPERATIVE PROFILE — CLEARANCE GRANTED</div>
+      <h1 class="pfh-name">MANISI<br/><span>NIKHIL</span></h1>
+      <div class="pfh-roles">FULL STACK DEVELOPER · AI ENGINEER · NDA QUALIFIED</div>
+      <div class="pfh-stats">
+        <div class="phs"><div class="phs-v">9.77</div><div class="phs-l">CGPA</div></div>
+        <div class="phs-div"></div>
+        <div class="phs"><div class="phs-v">4600+</div><div class="phs-l">HACKATHON RIVALS</div></div>
+        <div class="phs-div"></div>
+        <div class="phs"><div class="phs-v">TOP 10</div><div class="phs-l">FINALIST</div></div>
+        <div class="phs-div"></div>
+        <div class="phs"><div class="phs-v">NDA×2</div><div class="phs-l">QUALIFIED</div></div>
+      </div>
+      <div class="pfh-btns">
+        <a href="mailto:manisinikhil@gmail.com" class="pfh-btn primary">ESTABLISH COMMS</a>
+        <a href="#pf-missions" class="pfh-btn secondary">VIEW MISSIONS</a>
+      </div>
+    </div>
+    <div class="pfh-photo-wrap">
+      <img src="assets/photo1.png" alt="Nikhil" class="pfh-photo"/>
+      <div class="pfh-photo-hud">
+        <div>MANISI NIKHIL</div><div>STATUS: ACTIVE</div>
+      </div>
+      <div class="pfh-photo-corner tl"></div>
+      <div class="pfh-photo-corner tr"></div>
+      <div class="pfh-photo-corner bl"></div>
+      <div class="pfh-photo-corner br"></div>
+    </div>
+  </section>
+
+  <section class="pf-section" id="pf-about">
+    <div class="pf-sec-header"><span class="psh-num">01</span><span class="psh-title">// OPERATIVE BACKGROUND</span><div class="psh-line"></div></div>
+    <div class="about-grid">
+      <div class="ag-text">
+        <p><strong>Manisi Nikhil</strong> is a Computer Science Engineering student at <strong>SRM Institute of Science & Technology, Ghaziabad</strong> with a CGPA of <strong>9.77/10</strong> — one of the highest in his batch.</p>
+        <p>Awarded the <strong>Army Welfare Education Society Scholarship</strong> across Grade X, XII, and B.Tech 1st Year. Cleared the National Defence Academy examination — <strong>twice</strong> (NDA-149 & NDA-151). Battlefield discipline meets engineering precision.</p>
+        <p>Top 10 Finalist at Supernova Hackathon competing against <strong>4,600+ participants</strong>. Full Stack Developer with production deployments at <strong>99.9% uptime serving 1,000+ users</strong>. Currently building AI-powered platforms that solve real-world problems.</p>
+        <div class="ag-links">
+          <a href="mailto:manisinikhil@gmail.com" class="agl">EMAIL</a>
+          <a href="https://linkedin.com" target="_blank" class="agl">LINKEDIN</a>
+          <a href="https://github.com" target="_blank" class="agl">GITHUB</a>
+        </div>
+      </div>
+      <div class="ag-photo">
+        <img src="assets/photo2.png" alt="Selection Centre"/>
+        <div class="agp-label">SELECTION CENTRE NORTH — NDA QUALIFIED</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pf-section dark-sec" id="pf-ops">
+    <div class="pf-sec-header"><span class="psh-num">02</span><span class="psh-title">// FIELD OPERATIONS</span><div class="psh-line"></div></div>
+    <div class="op-card-big">
+      <div class="ocb-badge">INTERNSHIP — DEPLOYED</div>
+      <div class="ocb-date">DEC 2025 — JAN 2026</div>
+      <div class="ocb-title">FULL STACK DEVELOPMENT INTERN</div>
+      <div class="ocb-org">COGNIFYZ TECHNOLOGIES // REMOTE</div>
+      <ul class="ocb-list">
+        <li>Engineered scalable full-stack apps with React.js, Node.js, Express.js & MongoDB — <strong>1,000+ active users, 99.9% uptime</strong></li>
+        <li>Designed RESTful APIs with JWT auth, reduced API latency by <strong>40%</strong> via query optimization & MongoDB indexing</li>
+        <li>Built mobile-first UI achieving <strong>95% cross-browser compatibility</strong></li>
+        <li>Shipped features in Agile/Scrum sprints with daily stand-ups and Git version control</li>
+      </ul>
+      <div class="ocb-tags"><span>React.js</span><span>Node.js</span><span>Express</span><span>MongoDB</span><span>JWT</span><span>REST API</span><span>Agile</span></div>
+    </div>
+  </section>
+
+  <section class="pf-section" id="pf-missions">
+    <div class="pf-sec-header"><span class="psh-num">03</span><span class="psh-title">// ACTIVE MISSIONS</span><div class="psh-line"></div></div>
+    <div class="missions-grid">
+      <div class="mc featured-mc">
+        <div class="mc-badge">PRIMARY — AI PLATFORM</div>
+        <div class="mc-date">MARCH 2026</div>
+        <div class="mc-title">SAARTHI AI</div>
+        <div class="mc-sub">Government Scheme Discovery Platform</div>
+        <p>AI-powered platform enabling users to discover <strong>100+ government welfare schemes</strong> via natural language. Semantic search using Sentence Transformers + FAISS vector DB with RAG pipeline — results in <strong>&lt;2 seconds</strong>.</p>
+        <div class="mc-tech"><span>Python</span><span>FastAPI</span><span>NLP</span><span>FAISS</span><span>RAG</span></div>
+        <div class="mc-status"><span class="blink-dot"></span> DEPLOYED</div>
+      </div>
+      <div class="mc">
+        <div class="mc-badge">HACKATHON — TOP 10</div>
+        <div class="mc-date">MAY 2025</div>
+        <div class="mc-title">VOLTVEX</div>
+        <div class="mc-sub">Peer-to-Peer Energy Trading Platform</div>
+        <p>Top 10 at Supernova Hackathon (4,600+ registrations). P2P energy marketplace with role-based dashboards, ML price forecasting, decentralized architecture.</p>
+        <div class="mc-tech"><span>React.js</span><span>Tailwind</span><span>JavaScript</span><span>ML</span></div>
+        <div class="mc-status"><span style="color:var(--gold)">★ TOP 10 FINALIST</span></div>
+      </div>
+      <div class="mc">
+        <div class="mc-badge">FULL STACK — MERN</div>
+        <div class="mc-date">SEPT–OCT 2025</div>
+        <div class="mc-title">TODO APP</div>
+        <div class="mc-sub">MERN Stack Task Manager</div>
+        <p>Full-stack task management with real-time CRUD, secure JWT auth. MongoDB indexing improved query performance <strong>50%</strong>. CI/CD on Vercel + Render at <strong>99.9% uptime</strong>.</p>
+        <div class="mc-tech"><span>React.js</span><span>Node.js</span><span>Express</span><span>MongoDB</span><span>JWT</span></div>
+        <div class="mc-status"><span class="blink-dot"></span> LIVE</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pf-section dark-sec" id="pf-loadout">
+    <div class="pf-sec-header"><span class="psh-num">04</span><span class="psh-title">// WEAPONS LOADOUT</span><div class="psh-line"></div></div>
+    <div class="loadout-grid">
+      <div class="lg-cat"><div class="lgc-h">⚔ LANGUAGES</div><div class="lgc-items"><div class="lgi">C++</div><div class="lgi">Python</div><div class="lgi">JavaScript ES6+</div><div class="lgi">Java</div><div class="lgi">C#</div><div class="lgi">SQL</div></div></div>
+      <div class="lg-cat"><div class="lgc-h">🖥 FRONTEND</div><div class="lgc-items"><div class="lgi">React.js</div><div class="lgi">HTML5</div><div class="lgi">CSS3</div><div class="lgi">Tailwind CSS</div><div class="lgi">jQuery</div></div></div>
+      <div class="lg-cat"><div class="lgc-h">⚙ BACKEND</div><div class="lgc-items"><div class="lgi">Node.js</div><div class="lgi">Express.js</div><div class="lgi">FastAPI</div><div class="lgi">REST APIs</div><div class="lgi">JWT Auth</div><div class="lgi">bcrypt</div></div></div>
+      <div class="lg-cat"><div class="lgc-h">🤖 AI / ML</div><div class="lgc-items"><div class="lgi">NLP</div><div class="lgi">FAISS</div><div class="lgi">Sentence Transformers</div><div class="lgi">RAG Pipeline</div></div></div>
+      <div class="lg-cat"><div class="lgc-h">🗄 DATABASES</div><div class="lgc-items"><div class="lgi">MongoDB</div><div class="lgi">MySQL</div><div class="lgi">PostgreSQL</div></div></div>
+      <div class="lg-cat"><div class="lgc-h">🛠 TOOLS</div><div class="lgc-items"><div class="lgi">Git / GitHub</div><div class="lgi">VS Code</div><div class="lgi">Vercel</div><div class="lgi">Render</div><div class="lgi">CI/CD</div></div></div>
+    </div>
+  </section>
+
+  <section class="pf-section" id="pf-medals">
+    <div class="pf-sec-header"><span class="psh-num">05</span><span class="psh-title">// MEDALS & DECORATIONS</span><div class="psh-line"></div></div>
+    <div class="medals-grid">
+      <div class="medal gold-medal"><div class="med-icon">★</div><div class="med-title">TOP 10 FINALIST</div><div class="med-org">Supernova Hackathon — GL Bajaj</div><div class="med-desc">Competed against 100+ teams, 4,600+ registrations. Built VoltVex P2P energy platform.</div></div>
+      <div class="medal silver-medal"><div class="med-icon">⚔</div><div class="med-title">NDA QUALIFIED ×2</div><div class="med-org">National Defence Academy — NDA-149 & NDA-151</div><div class="med-desc">One of India's most competitive examinations. Cleared twice.</div></div>
+      <div class="medal bronze-medal"><div class="med-icon">🏆</div><div class="med-title">2ND PRIZE WINNER</div><div class="med-org">Dahaad Rubaroo Competition</div><div class="med-desc">Outstanding achievement in inter-collegiate competition.</div></div>
+      <div class="medal"><div class="med-icon">📡</div><div class="med-title">100xDEVS COHORT 2.0</div><div class="med-org">Advanced Full Stack Bootcamp</div><div class="med-desc">Industry-level full-stack development with Harkirat Singh.</div></div>
+      <div class="medal"><div class="med-icon">🎖</div><div class="med-title">AWES SCHOLAR</div><div class="med-org">Army Welfare Education Society</div><div class="med-desc">Grade X: 8.9 | Grade XII: 9.3 | B.Tech 1st Year: 9.6</div></div>
+      <div class="medal"><div class="med-icon">🔧</div><div class="med-title">CORE TEAM — AARZOO CLUB</div><div class="med-org">SRMIST</div><div class="med-desc">Volunteered: Hack Hound 2.0, AI-THON, Hack With India.</div></div>
+    </div>
+  </section>
+
+  <section class="pf-section dark-sec" id="pf-comms">
+    <div class="pf-sec-header"><span class="psh-num">06</span><span class="psh-title">// ESTABLISH COMMS</span><div class="psh-line"></div></div>
+    <div class="comms-center">
+      <div class="cc-title">TARGET ACQUIRED. READY TO DEPLOY.</div>
+      <div class="cc-sub">Open for opportunities, collaborations, and missions.</div>
+      <div class="cc-channels">
+        <a href="mailto:manisinikhil@gmail.com" class="ccc"><span>📧</span><div><span class="ccc-l">EMAIL</span><span class="ccc-v">manisinikhil@gmail.com</span></div></a>
+        <a href="tel:+919685439989" class="ccc"><span>📞</span><div><span class="ccc-l">PHONE</span><span class="ccc-v">+91-9685439989</span></div></a>
+        <a href="https://linkedin.com" target="_blank" class="ccc"><span>💼</span><div><span class="ccc-l">LINKEDIN</span><span class="ccc-v">manisinikhil</span></div></a>
+        <a href="https://github.com" target="_blank" class="ccc"><span>⌨</span><div><span class="ccc-l">GITHUB</span><span class="ccc-v">manisinikhil</span></div></a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pf-footer">
+    <div>// MANISI NIKHIL · TF141 OPERATIVE</div>
+    <div>CLASSIFIED PORTFOLIO © 2026</div>
+    <div>HTML · CSS · VANILLA JS</div>
+  </footer>
+</div>
+
+<!-- Scene transition flash -->
+<div id="scene-flash" style="position:fixed;top:0;left:0;width:100%;height:100%;background:#fff;z-index:99999;pointer-events:none;display:none;opacity:0;"></div>
+
+<script src="js/audio.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
